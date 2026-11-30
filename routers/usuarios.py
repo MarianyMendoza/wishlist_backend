@@ -20,10 +20,10 @@ def crear_usuario(usuario: schemas.UsuarioCrear, db: Session = Depends(get_db)):
     contrasena_encriptada = obtener_hash_password(usuario.contrasena)
 
     nuevo_usuario = models.Usuarios(
-        nombre_usuario=usuario.nombre_usuario,
-        email=usuario.email,
-        contrasena=contrasena_encriptada
-    )
+    nombre_usuario=usuario.nombre_usuario,
+    email=usuario.email,
+    contrasena_hash=contrasena_encriptada
+)
 
     db.add(nuevo_usuario)
     db.commit()
