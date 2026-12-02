@@ -18,13 +18,15 @@ def crear_articulo(articulo: schemas.ArticulosCrear, db: Session = Depends(get_d
     if not estado_pendiente:
         raise HTTPException(status_code=500, detail="El estado 'Disponible' no está configurado en la base de datos")
    
-    categoria_db = db.query(models.Categoria).filter(models.Categoria.nombre_categoria == articulo.nombre_categoria).first()
+    nombre_limpio = articulo.nombre_categoria.strip()
+
+    categoria_db = db.query(models.Categoria).filter(models.Categoria.nombre_categoria.ilike(nombre_limpio)).first()
 
     if not categoria_db:
-        categoria_db = models.Categoria(nombre_categoria=articulo.nombre_categoria)
+        categoria_db = models.Categoria(nombre_categoria=nombre_limpio.capitalize())
         db.add(categoria_db)
         db.commit()
-        db.refresh(categoria_db) 
+        db.refresh(categoria_db)
 
        
     nuevo_articulo = models.Articulos(
