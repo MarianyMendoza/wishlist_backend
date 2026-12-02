@@ -95,5 +95,4 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     )
 
    
-    return {"access_token": token, "token_type": "bearer"
-}
+    return {"access_token": token, "token_type": "bearer" }
