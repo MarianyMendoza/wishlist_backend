@@ -4,6 +4,7 @@ from routers.auth import obtener_usuario_actual
 import models
 import schemas
 from database import get_db
+from datetime import datetime, timezone
 
 router = APIRouter(tags=["Artículos"])
 
@@ -168,5 +169,40 @@ def obtener_articulo_individual(id_articulo: int, db: Session = Depends(get_db))
 
     if articulo_db is None:
         raise HTTPException(status_code=404, detail="Artículo no encontrado")
+
+    return articulo_db
+
+@router.patch("/articulos/{id_articulo}/estado", response_model=schemas.ArticulosRespuesta)
+def cambiar_estado_articulo(
+    id_articulo: int,
+    datos_estado: schemas.ArticuloEstadoActualizar,
+    db: Session = Depends(get_db),
+    usuario_actual: models.Usuarios = Depends(obtener_usuario_actual)
+):
+    articulo_db = db.query(models.Articulos).filter(
+        models.Articulos.id_articulo == id_articulo
+    ).first()
+
+    if articulo_db is None:
+        raise HTTPException(status_code=404, detail="Artículo no encontrado")
+
+    if articulo_db.id_usuario != usuario_actual.id_usuario:
+        raise HTTPException(status_code=403, detail="No tienes permiso para cambiar el estado de este artículo")
+
+    estado_nuevo = db.query(models.Estado).filter(
+        models.Estado.id_estado == datos_estado.id_estado
+    ).first()
+
+    if estado_nuevo is None:
+        raise HTTPException(status_code=404, detail="Estado no encontrado")
+
+    articulo_db.id_estado = estado_nuevo.id_estado
+    articulo_db.id_usuario_cambio_estado = usuario_actual.id_usuario
+    articulo_db.fecha_comprado = (
+        datetime.now(timezone.utc) if estado_nuevo.nombre_estado == "Comprado" else None
+    )
+
+    db.commit()
+    db.refresh(articulo_db)
 
     return articulo_db

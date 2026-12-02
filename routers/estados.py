@@ -1,17 +1,21 @@
-from database import get_db
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-import models
 
+import models
+import schemas
+from database import get_db
 
 router = APIRouter(tags=["Estados"])
 
 
-@router.post("/estados/inicializar")
+@router.get("/estados", response_model=list[schemas.EstadoRespuesta])
+def obtener_estados(db: Session = Depends(get_db)):
+    return db.query(models.Estado).order_by(models.Estado.id_estado).all()
 
+
+@router.post("/estados/inicializar")
 def inicializar_estados(db: Session = Depends(get_db)):
-    
-    estados_iniciales = ["Pendiente", "Comprado", "Reservado"]
+    estados_iniciales = ["Disponible", "Reservado", "No disponible", "Comprado"]
 
     for nombre in estados_iniciales:
         existe = db.query(models.Estado).filter(models.Estado.nombre_estado == nombre).first()
@@ -21,4 +25,4 @@ def inicializar_estados(db: Session = Depends(get_db)):
             db.add(nuevo_estado)
             db.commit()
 
-    return {"mensaje": "Estados predeterminados cargados exitosamente"}
+            return {"mensaje": "Estados predeterminados cargados exitosamente"}

@@ -85,6 +85,7 @@ class ScraperRespuesta(BaseModel):
     imagen: str | None = None
     precio: float | None = None
 
-
+class ArticuloEstadoActualizar(BaseModel):
+    id_estado: int
 
 

@@ -1,8 +1,9 @@
-from database import get_db
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-import models
 
+import models
+import schemas
+from database import get_db
 
 router = APIRouter(tags=["Categorías"])
 
@@ -22,3 +23,7 @@ def inicializar_categorias(db: Session = Depends(get_db)):
             db.commit()
 
     return {"mensaje": "Categorías predeterminadas cargadas exitosamente"}
+
+@router.get("/categorias", response_model=list[schemas.CategoriaRespuesta])
+def obtener_categorias(db: Session = Depends(get_db)):
+    return db.query(models.Categoria).order_by(models.Categoria.nombre_categoria).all()
