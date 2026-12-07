@@ -148,8 +148,8 @@ def reservar_articulo(
 @router.get("/articulos/usuario/{id_usuario}", response_model=list[schemas.ArticulosRespuesta])
 def obtener_articulos_de_usuario(
     id_usuario: int,
-    db: Session = Depends(get_db),
-    usuario_actual: models.Usuarios = Depends(obtener_usuario_actual)
+    db: Session = Depends(get_db)
+    
 ):
     usuario_objetivo = db.query(models.Usuarios).filter(
         models.Usuarios.id_usuario == id_usuario
